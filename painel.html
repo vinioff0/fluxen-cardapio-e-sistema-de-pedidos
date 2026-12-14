@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Painel · Fluxen Pedidos</title>
+  <meta name="description" content="Painel do restaurante: pedidos em tempo real, cardápio e resumo do dia.">
+  <meta name="theme-color" content="#09090b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff6a1a'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%231a1714'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body class="tema-escuro">
+  <main class="container pilha" style="padding-block: 48px;">
+    <h1 class="titulo-grande">Fluxen Pedidos</h1>
+    <p class="texto-suave">Painel do restaurante: a tela chega na Etapa 5.</p>
+    <p id="status-base" class="selo selo-sem-ponto" role="status">Carregando a base…</p>
+  </main>
+
+  <!-- Etapa 1: só carrega os módulos e deixa a API acessível no console para teste. -->
+  <script type="module">
+    import { api, MODO_DEMO } from './js/api/index.js';
+    import * as utils from './js/utils.js';
+    import * as precos from './js/precos.js';
+
+    Object.assign(window, { api, utils, precos, estaAberto: utils.estaAberto });
+
+    const status = document.getElementById('status-base');
+    try {
+      const restaurantes = await api.listarRestaurantes();
+      status.textContent = `${MODO_DEMO ? 'Modo demonstração' : 'Modo real'} · ${restaurantes.length} restaurantes carregados`;
+      status.classList.add('selo-aberto');
+    } catch (erro) {
+      status.textContent = `Erro ao carregar: ${erro.message}`;
+      status.classList.add('selo-fechado');
+      console.error(erro);
+    }
+  </script>
+</body>
+</html>
